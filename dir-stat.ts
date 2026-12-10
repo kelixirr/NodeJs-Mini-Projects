@@ -1,6 +1,10 @@
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { isNodeError } from "./utils.js";
+
+// This project analysizes a given diectory path for total file sizes, types, and 
+// counts recursively for all its children
 
 type DirStatResult = {
   totalFiles: number;
@@ -11,9 +15,7 @@ type DirStatResult = {
 
 const IGNORED_DIRS = new Set(["node_modules", ".git"]); // dirs to ignore
 
-function isNodeError(err: unknown): err is NodeJS.ErrnoException {
-  return err instanceof Error && "code" in err;
-}
+
 
 class DirStat {
   private totalFiles = 0;
@@ -48,7 +50,7 @@ class DirStat {
     } catch (error: unknown) {
       if (isNodeError(error)) {
         if (error.code === "ENOENT") {
-          console.log("Path does not exist");
+          console.log("File does not exist");
           return;
         }
         if (error.code === "EACCES") {
