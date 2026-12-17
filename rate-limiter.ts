@@ -7,7 +7,6 @@ import http from "node:http";
 type clientsData = {
   tokens: number;
   lastRefillMs: number;
-  lastSeenMs: number;
 };
 
 class TokenBucketLimiter {
@@ -38,7 +37,6 @@ class TokenBucketLimiter {
       this.clientsMap.set(key, {
         tokens: this.capacity - 1,
         lastRefillMs: now,
-        lastSeenMs: now,
       });
 
       return {
@@ -59,7 +57,6 @@ class TokenBucketLimiter {
     );
 
     data.lastRefillMs = now;
-    data.lastSeenMs = now;
 
     // if one or more tokens are avaialble
     if (data.tokens >= 1) {
@@ -83,7 +80,7 @@ class TokenBucketLimiter {
   cleanup(maxIdleMs: number) {
     const now = performance.now();
     for (const [key, value] of this.clientsMap) {
-      const idle = now - value.lastSeenMs;
+      const idle = now - value.lastRefillMs;
       if (idle > maxIdleMs) {
         this.clientsMap.delete(key);
       }
